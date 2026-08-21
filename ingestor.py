@@ -7,6 +7,9 @@ load_dotenv()
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 
 def fetch_github_repo(repo_url):
+    """Fetch all .py files (excluding tests/docs) from a GitHub repo's default branch."""
+    if not repo_url.startswith("https://github.com/"):
+    raise ValueError("repo_url must be a valid GitHub URL")
     parts = repo_url.strip("/").split("/")
     owner = parts[-2]
     repo = parts[-1]
