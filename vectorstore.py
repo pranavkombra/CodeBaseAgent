@@ -41,6 +41,8 @@ def index_repo(repo_url):
     all_metadata = []
     
     for file in files:
+        if not file.get("content"):
+            continue
         chunks = chunk_text(file["content"])
         for i, chunk in enumerate(chunks):
             doc_id = f"{file['path']}__chunk{i}"
@@ -48,10 +50,10 @@ def index_repo(repo_url):
             all_ids.append(doc_id)
             all_metadata.append({"path": file["path"]})
     
-    # Add to ChromaDB in batches
+    # Upsert to ChromaDB in batches to avoid duplicate ID errors on re-runs
     batch_size = 100
     for i in range(0, len(all_docs), batch_size):
-        collection.add(
+        collection.upsert(
             documents=all_docs[i:i+batch_size],
             ids=all_ids[i:i+batch_size],
             metadatas=all_metadata[i:i+batch_size]
@@ -68,7 +70,7 @@ def search_codebase(query, n_results=5):
     return results
 
 if __name__ == "__main__":
-    index_repo("https://github.com/tiangolo/fastapi")
+    index_repo("https://github.com")
     
     # Test search
     print("\nTesting search...")
